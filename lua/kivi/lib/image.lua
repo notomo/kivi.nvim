@@ -105,7 +105,7 @@ function M.preview(data)
 
   vim.api.nvim_create_autocmd({ "CursorMoved", "BufLeave" }, {
     group = group,
-    buffer = source_bufnr,
+    buf = source_bufnr,
     callback = function()
       current_close()
     end,

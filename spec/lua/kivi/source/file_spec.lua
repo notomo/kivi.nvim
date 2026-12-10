@@ -729,7 +729,7 @@ describe("kivi file source", function()
       helper.search("image.png")
       helper.wait(kivi.execute("preview"))
       helper.search("other")
-      vim.api.nvim_exec_autocmds("CursorMoved", { buffer = 0 })
+      vim.api.nvim_exec_autocmds("CursorMoved", { buf = 0 })
 
       assert.window_count(1)
       assert.equal(0, vim.tbl_count(images))

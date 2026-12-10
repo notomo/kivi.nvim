@@ -29,14 +29,14 @@ function Context.new(source, ui, key, opts)
   local self = setmetatable(tbl, Context)
   if not _contexts[key] then
     vim.api.nvim_create_autocmd({ "BufWipeout" }, {
-      buffer = ui.bufnr,
+      buf = ui.bufnr,
       callback = function()
         _contexts[key] = nil
       end,
     })
 
     vim.api.nvim_create_autocmd({ "CursorMoved" }, {
-      buffer = ui.bufnr,
+      buf = ui.bufnr,
       callback = function()
         ---@diagnostic disable-next-line: invisible
         if self._last_position.locked then
