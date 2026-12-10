@@ -155,6 +155,28 @@ function M.action_show_details(nodes)
   end
 end
 
+--- @param nodes KiviNode[]
+function M.action_preview(nodes)
+  local node = nodes[1]
+  if not node then
+    return
+  end
+
+  if not vim.ui.img then
+    require("kivi.lib.message").warn("vim.ui.img is not available")
+    return
+  end
+
+  local imagelib = require("kivi.lib.image")
+  local data = imagelib.read_png(node.path)
+  if not data then
+    require("kivi.lib.message").warn("not png file: " .. node.path)
+    return
+  end
+
+  imagelib.preview(data)
+end
+
 --- @async
 function M.create(path)
   return filelib.create(path)

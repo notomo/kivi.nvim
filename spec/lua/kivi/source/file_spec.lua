@@ -681,6 +681,72 @@ describe("kivi file source", function()
     assert.exists_message("-rw-r--r--")
   end)
 
+  describe("preview action", function()
+    local original_img
+    local images
+    before_each(function()
+      original_img = vim.ui.img
+      images = {}
+      local id = 0
+      vim.ui.img = {
+        set = function(_, opts)
+          id = id + 1
+          images[id] = opts
+          return id
+        end,
+        del = function(image_id)
+          images[image_id] = nil
+          return true
+        end,
+      }
+    end)
+    after_each(function()
+      vim.ui.img = original_img
+    end)
+
+    local png = "\137PNG\r\n\26\n" .. "\0\0\0\13" .. "IHDR" .. "\0\0\0\100" .. "\0\0\0\50" .. "\8\6\0\0\0"
+
+    it("shows png image", function()
+      helper.test_data:create_file("image.png", png)
+
+      helper.wait(kivi.open())
+      helper.search("image.png")
+      helper.wait(kivi.execute("preview"))
+
+      assert.window_count(2)
+      assert.equal(1, vim.tbl_count(images))
+      assert.same(
+        { row = 2, col = vim.o.columns - 76, width = 76, height = 19 },
+        { row = images[1].row, col = images[1].col, width = images[1].width, height = images[1].height }
+      )
+    end)
+
+    it("closes preview on cursor moved", function()
+      helper.test_data:create_file("image.png", png)
+      helper.test_data:create_file("other")
+
+      helper.wait(kivi.open())
+      helper.search("image.png")
+      helper.wait(kivi.execute("preview"))
+      helper.search("other")
+      vim.api.nvim_exec_autocmds("CursorMoved", { buffer = 0 })
+
+      assert.window_count(1)
+      assert.equal(0, vim.tbl_count(images))
+    end)
+
+    it("shows warning on non-png file", function()
+      helper.test_data:create_file("file", "text")
+
+      helper.wait(kivi.open())
+      helper.search("file")
+      helper.wait(kivi.execute("preview"))
+
+      assert.window_count(1)
+      assert.exists_message("not png file: .*/file$")
+    end)
+  end)
+
   it("reloads on fs event", function()
     require("kivi.handler.source.file").debounce_ms = 10 -- to spped up test
 
